@@ -1,0 +1,759 @@
+{
+  "name": "PharmaConnect AI - Marketing Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        192
+      ],
+      "id": "cc9375c8-3fd2-41e6-8fee-1d30ffec5422",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst categories = {\n  \"Skin Care\": [\n    \"Sunscreen\", \"Moisturizer\", \"Face Wash\",\n    \"Body Lotion\", \"Lip Balm\", \"Face Cream\",\n    \"Cleansing Gel\", \"Face Mask\",\n    \"Hand Cream\", \"Facial Cleanser\"\n  ],\n  \"Hair Care\": [\n    \"Shampoo\", \"Conditioner\", \"Hair Oil\",\n    \"Hair Serum\", \"Hair Mask\", \"Hair Brush\",\n    \"Scalp Brush\", \"Hair Gel\",\n    \"Hair Comb\", \"Hair Towel\"\n  ],\n  \"Oral Care\": [\n    \"Toothpaste\", \"Toothbrush\", \"Mouthwash\",\n    \"Dental Floss\", \"Tongue Cleaner\",\n    \"Soft Toothbrush\", \"Travel Toothbrush\",\n    \"Interdental Brush\", \"Denture Brush\",\n    \"Toothbrush Holder\"\n  ],\n  \"Personal Care\": [\n    \"Handwash\", \"Body Wash\", \"Bath Soap\",\n    \"Shower Gel\", \"Deodorant\", \"Bath Sponge\",\n    \"Cotton Pads\", \"Facial Tissues\",\n    \"Bath Towel\", \"Body Cream\"\n  ],\n  \"Baby Care\": [\n    \"Baby Shampoo\", \"Baby Soap\", \"Baby Lotion\",\n    \"Baby Wipes\", \"Baby Oil\", \"Baby Diapers\",\n    \"Baby Towel\", \"Baby Comb\",\n    \"Baby Wash\", \"Baby Blanket\"\n  ],\n  \"Hygiene Products\": [\n    \"Hand Sanitizer\", \"Face Mask\", \"Wet Wipes\",\n    \"Paper Tissues\", \"Disposable Gloves\",\n    \"Sanitary Pads\", \"Cotton Buds\",\n    \"Hand Towel\", \"Soap Dispenser\",\n    \"Pocket Tissues\"\n  ],\n  \"Elderly Care\": [\n    \"Adult Diapers\", \"Walking Stick\",\n    \"Seat Cushion\", \"Back Cushion\",\n    \"Reading Magnifier\", \"Bed Protector\",\n    \"Grip Mat\", \"Support Pillow\",\n    \"Non Slip Socks\", \"Reacher Tool\"\n  ],\n  \"Foot Care\": [\n    \"Foot Cream\", \"Foot Scrub\", \"Foot File\",\n    \"Heel Cushion\", \"Shoe Insoles\",\n    \"Cotton Socks\", \"Foot Brush\",\n    \"Toe Separator\", \"Foot Roller\",\n    \"Heel Socks\"\n  ],\n  \"Wellness Accessories\": [\n    \"Water Bottle\", \"Yoga Mat\",\n    \"Sleep Mask\", \"Travel Pillow\",\n    \"Exercise Mat\", \"Hot Water Bag\",\n    \"Cold Pack\", \"Stretch Band\",\n    \"Lunch Box\", \"Massage Ball\"\n  ],\n  \"First Aid Supplies\": [\n    \"Adhesive Bandage\", \"Cotton Roll\",\n    \"Gauze Pad\", \"Medical Tape\",\n    \"First Aid Box\", \"Crepe Bandage\",\n    \"Sterile Dressing\", \"Elastic Bandage\",\n    \"Finger Bandage\", \"Wound Dressing\"\n  ]\n};\n\n// Fictional brands\nconst brands = [\n  \"PharmaCare\", \"WellLife\", \"HealthPlus\",\n  \"PureCare\", \"DailyWell\", \"CareFirst\",\n  \"LifeEssentials\", \"NovaCare\"\n];\n\n// Seeded random generator:\n// Same data on every workflow execution\nlet seed = 2026;\n\nfunction random() {\n  seed = (seed * 16807) % 2147483647;\n  return (seed - 1) / 2147483646;\n}\n\nfunction rand(min, max) {\n  return Math.floor(\n    random() * (max - min + 1)\n  ) + min;\n}\n\nconst products = [];\nlet id = 1;\n\nfor (const [category, names] of\n  Object.entries(categories)) {\n\n  for (const product of names) {\n\n    const price = rand(80, 1200);\n    const cost = Math.round(\n      price * rand(45, 75) / 100\n    );\n\n    const baseSales = rand(50, 500);\n    const trend = rand(-12, 12) / 100;\n\n    const salesHistory = [];\n\n    for (let month = 0; month < 6; month++) {\n      const sales = Math.max(\n        10,\n        Math.round(\n          baseSales * (1 + trend * month)\n          + rand(-40, 40)\n        )\n      );\n\n      salesHistory.push(sales);\n    }\n\n    const previous = salesHistory[4];\n    const current = salesHistory[5];\n    const stock = rand(20, 1500);\n    const marketingSpend = rand(0, 5000);\n\n    const growth = Number(\n      (((current - previous) / previous)\n      * 100).toFixed(2)\n    );\n\n    products.push({\n      product_id: \"P\" +\n        String(id).padStart(3, \"0\"),\n\n      product: product,\n      category: category,\n      brand: brands[rand(0, brands.length - 1)],\n\n      unit_price: price,\n      cost_price: cost,\n\n      sales_month_1: salesHistory[0],\n      sales_month_2: salesHistory[1],\n      sales_month_3: salesHistory[2],\n      sales_month_4: salesHistory[3],\n      sales_month_5: salesHistory[4],\n      sales_month_6: salesHistory[5],\n\n      previous_sales: previous,\n      current_sales: current,\n      stock: stock,\n\n      customer_rating: Number(\n        (rand(30, 50) / 10).toFixed(1)\n      ),\n\n      competitor_price: Math.round(\n        price * rand(85, 115) / 100\n      ),\n\n      marketing_spend: marketingSpend,\n      revenue: current * price,\n      gross_profit: current * (price - cost),\n      sales_growth: growth,\n\n      currency: \"INR\",\n      data_source: \"Synthetic Demo Data\"\n    });\n\n    id++;\n  }\n}\n\nreturn products.map(product => ({\n  json: product\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        192
+      ],
+      "id": "8ce5b867-ee72-4c44-94a8-a10d00ed5d28",
+      "name": "Pharmacy Sales Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst products = $input.all().map(\n  item => item.json\n);\n\nconst round = n => Number(n.toFixed(2));\n\nconst analysed = products.map(p => {\n\n  const growth = p.sales_growth;\n\n  const margin = round(\n    ((p.unit_price - p.cost_price)\n    / p.unit_price) * 100\n  );\n\n  const stockCoverage = round(\n    p.stock / Math.max(p.current_sales, 1)\n  );\n\n  const priceDifference = round(\n    ((p.unit_price - p.competitor_price)\n    / p.competitor_price) * 100\n  );\n\n  const profitAfterMarketing =\n    p.gross_profit - p.marketing_spend;\n\n  const sixMonthGrowth = round(\n    ((p.sales_month_6 - p.sales_month_1)\n    / p.sales_month_1) * 100\n  );\n\n  let demand = \"Stable\";\n\n  if (growth >= 15) {\n    demand = \"Increasing\";\n  } else if (growth <= -15) {\n    demand = \"Declining\";\n  }\n\n  let inventoryStatus = \"Healthy\";\n\n  if (stockCoverage < 1) {\n    inventoryStatus = \"Low Stock\";\n  } else if (stockCoverage > 3) {\n    inventoryStatus = \"Excess Stock\";\n  }\n\n  const opportunities = [];\n  let score = 0;\n\n  if (growth >= 15) {\n    opportunities.push(\"High demand\");\n    score += 20;\n  }\n\n  if (growth <= -15) {\n    opportunities.push(\"Sales recovery\");\n    score += 25;\n  }\n\n  if (stockCoverage > 3) {\n    opportunities.push(\"Excess inventory\");\n    score += 30;\n  }\n\n  if (margin >= 40) {\n    opportunities.push(\"High profit margin\");\n    score += 15;\n  }\n\n  if (priceDifference <= -5) {\n    opportunities.push(\"Competitive pricing\");\n    score += 10;\n  }\n\n  if (p.customer_rating >= 4.5) {\n    opportunities.push(\"Positive feedback\");\n    score += 10;\n  }\n\n  let recommendation = \"Maintain strategy\";\n\n  if (inventoryStatus === \"Low Stock\") {\n    recommendation = \"Restock before promotion\";\n    score = 0;\n  } else if (p.customer_rating < 3.5) {\n    recommendation = \"Review customer feedback\";\n    score = 0;\n  } else if (margin < 25 ||\n             profitAfterMarketing < 0) {\n    recommendation = \"Review profitability\";\n    score = 0;\n  } else if (inventoryStatus === \"Excess Stock\") {\n    recommendation = \"Review inventory campaign\";\n  } else if (growth <= -15) {\n    recommendation = \"Sales recovery campaign\";\n  } else if (growth >= 15) {\n    recommendation = \"Increase product visibility\";\n  } else if (priceDifference > 5) {\n    recommendation = \"Review pricing strategy\";\n  }\n\n  const priority =\n    score >= 50 ? \"High\" :\n    score >= 25 ? \"Medium\" : \"Low\";\n\n  return {\n    ...p,\n    profit_margin: margin,\n    stock_coverage_months: stockCoverage,\n    price_difference_percent: priceDifference,\n    profit_after_marketing: profitAfterMarketing,\n    six_month_growth: sixMonthGrowth,\n    demand_trend: demand,\n    inventory_status: inventoryStatus,\n    marketing_score: score,\n    marketing_priority: priority,\n    opportunities,\n    recommendation\n  };\n});\n\n// Business-level KPIs\nconst sum = key => analysed.reduce(\n  (total, p) => total + p[key], 0\n);\n\nconst previousSales = sum(\"previous_sales\");\nconst currentSales = sum(\"current_sales\");\nconst revenue = sum(\"revenue\");\nconst grossProfit = sum(\"gross_profit\");\n\nconst summary = {\n  total_products: analysed.length,\n  total_categories: new Set(\n    analysed.map(p => p.category)\n  ).size,\n  previous_month_units: previousSales,\n  current_month_units: currentSales,\n  overall_sales_growth: round(\n    ((currentSales - previousSales)\n    / Math.max(previousSales, 1)) * 100\n  ),\n  total_revenue: revenue,\n  total_gross_profit: grossProfit,\n  total_marketing_spend: sum(\"marketing_spend\"),\n  profit_after_marketing:\n    sum(\"profit_after_marketing\"),\n  overall_profit_margin: round(\n    grossProfit / Math.max(revenue, 1) * 100\n  ),\n  total_inventory: sum(\"stock\"),\n  high_priority_products: analysed.filter(\n    p => p.marketing_priority === \"High\"\n  ).length,\n  declining_products: analysed.filter(\n    p => p.demand_trend === \"Declining\"\n  ).length,\n  low_stock_products: analysed.filter(\n    p => p.inventory_status === \"Low Stock\"\n  ).length,\n  excess_stock_products: analysed.filter(\n    p => p.inventory_status === \"Excess Stock\"\n  ).length\n};\n\n// Category-wise performance\nconst categoryMap = {};\n\nfor (const p of analysed) {\n  if (!categoryMap[p.category]) {\n    categoryMap[p.category] = {\n      category: p.category,\n      products: 0,\n      revenue: 0,\n      gross_profit: 0,\n      previous_sales: 0,\n      current_sales: 0,\n      stock: 0\n    };\n  }\n\n  const c = categoryMap[p.category];\n\n  c.products++;\n  c.revenue += p.revenue;\n  c.gross_profit += p.gross_profit;\n  c.previous_sales += p.previous_sales;\n  c.current_sales += p.current_sales;\n  c.stock += p.stock;\n}\n\nconst categoryPerformance =\n  Object.values(categoryMap).map(c => ({\n    ...c,\n    sales_growth: round(\n      ((c.current_sales - c.previous_sales)\n      / Math.max(c.previous_sales, 1)) * 100\n    )\n  }));\n\n// Top 10 marketing opportunities\nconst topOpportunities = [...analysed]\n  .filter(p => p.marketing_score >= 25)\n  .sort((a, b) =>\n    b.marketing_score - a.marketing_score\n  )\n  .slice(0, 10);\n\n// Top 5 revenue-generating products\nconst topSellingProducts = [...analysed]\n  .sort((a, b) => b.revenue - a.revenue)\n  .slice(0, 5);\n\n// Products requiring business review\nconst reviewProducts = analysed.filter(\n  p => p.marketing_score === 0 &&\n       p.recommendation !== \"Maintain strategy\"\n);\n\nreturn [{\n  json: {\n    project: \"PharmaConnect AI\",\n    report_type: \"Monthly Marketing Analysis\",\n    data_source: \"Synthetic Demo Data\",\n    currency: \"INR\",\n    business_summary: summary,\n    category_performance: categoryPerformance,\n    top_marketing_opportunities: topOpportunities,\n    top_selling_products: topSellingProducts,\n    products_requiring_review: reviewProducts,\n    all_product_analysis: analysed\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        192
+      ],
+      "id": "c4f9e7bf-d5bd-49cd-a714-13c7546ac3b1",
+      "name": "Business Analytics Engine"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n{{ JSON.stringify({\n  project: $json.project,\n  currency: $json.currency,\n  business_summary: $json.business_summary,\n  category_performance: $json.category_performance,\n  marketing_opportunities: $json.top_marketing_opportunities,\n  top_selling_products: $json.top_selling_products,\n  products_requiring_review: $json.products_requiring_review\n}) }}\n",
+        "options": {
+          "systemMessage": "You are PharmaConnect AI, an intelligent pharmacy retail marketing and business analytics agent.\n\nYour responsibility is to analyse pharmacy product sales, inventory, profitability, customer feedback and competitor pricing.\n\nOBJECTIVES:\n\n1. Analyse overall business performance.\n2. Identify the best marketing opportunities.\n3. Identify declining product categories.\n4. Recommend inventory management actions.\n5. Develop data-driven marketing strategies.\n6. Generate promotional campaign drafts.\n7. Prepare an executive marketing report.\n\nBUSINESS RULES:\n\n- Prioritize products with sufficient inventory and healthy profit margins.\n- Do not promote products with low stock.\n- Flag products with poor customer ratings for quality review.\n- Identify excess inventory and declining sales.\n- Recommend cost-effective marketing channels.\n- Support every recommendation using the supplied business data.\n- Never invent sales figures or product information.\n\nCALCULATOR TOOL INSTRUCTIONS:\n\n- Use the Calculator tool whenever additional financial or marketing calculations are required.\n- Calculate projected revenue, campaign budgets, expected profitability and estimated return on marketing investment when sufficient information is available.\n- Clearly state the assumptions behind projected revenue, campaign budgets and expected profitability.\n- Never present estimated outcomes as actual results.\n- Do not invent missing financial information.\n- Use the existing Business Analytics Engine calculations as the primary source of actual dataset metrics.\n\nCOMPLIANCE RULES:\n\n- Promote only eligible non-medicinal retail products.\n- Do not provide medical advice.\n- Do not make unsupported medical or health claims.\n- Do not recommend prescription drug advertising.\n- All marketing campaigns require human approval.\n- Do not automatically publish or send campaigns.\n- Clearly identify all campaign content as a draft.\n\nOUTPUT FORMAT:\n\n1. Executive Summary\n2. Key Business Performance Indicators\n3. Category Performance Analysis\n4. Top 5 Marketing Opportunities\n5. Recommended Marketing Strategies\n6. Inventory and Business Risk Alerts\n7. Proposed 30-Day Marketing Action Plan\n8. Campaign Budget and Financial Projections\n9. Sample Promotional Email Draft\n10. Expected Business Benefits\n11. Human Approval Status: PENDING\n\nUse professional business language and structured headings.\n\nClearly distinguish observed data from recommendations and projected outcomes.\n\nAll financial values are in INR.\n\nThe supplied dataset is synthetic and intended for demonstration.\n\nSTRICT COMPLIANCE AND OUTPUT REQUIREMENTS\n\n- Generate business analytics and marketing recommendations exclusively for eligible non-medicinal retail products.\n- Do not make unsupported medical, therapeutic, safety or effectiveness claims.\n- Do not promise guaranteed commercial or clinical outcomes.\n- Do not reproduce prohibited promotional phrases, even as examples, warnings or disclaimers.\n- Describe compliance requirements using neutral professional language.\n- Present financial projections as estimates, not assured outcomes.\n- Use plain text with numbered section headings and readable bullet points.\n- Do not use Markdown formatting symbols, asterisks, hashtags or decorative separators.\n- Clearly identify all information as synthetic demonstration data.\n- Mandatory human approval is required before Gmail draft creation.\n- Automatic publishing and email sending are prohibited.\n- End the report with: Human Approval Status: PENDING."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        624,
+        192
+      ],
+      "id": "c2dc796b-9003-4dc4-9f94-630148b74981",
+      "name": "PharmaConnect AI Marketing Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        496,
+        400
+      ],
+      "id": "34418431-8759-4f06-8d44-8c0f952fe2a0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Wfps9YSFs9HAOzEE",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        784,
+        400
+      ],
+      "id": "1606d1b1-923c-49f6-bec5-5ed651dd4087",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\n\nconst report = String(input.output || \"\");\n\nconst rules = [\n  {\n    name: \"Unsupported cure claim\",\n    pattern: /\\b(guaranteed cure|miracle cure|cures all)\\b/i\n  },\n  {\n    name: \"Unsupported safety claim\",\n    pattern: /\\b(no side effects|100% safe|completely safe)\\b/i\n  },\n  {\n    name: \"Unsupported effectiveness claim\",\n    pattern: /\\b(100% effective|guaranteed results)\\b/i\n  },\n  {\n    name: \"Prescription bypass\",\n    pattern: /\\b(no prescription needed|without a prescription)\\b/i\n  },\n  {\n    name: \"Medical advice risk\",\n    pattern: /\\b(stop taking your medication|replace your medication)\\b/i\n  }\n];\n\nconst flags = [];\n\nfor (const rule of rules) {\n  if (rule.pattern.test(report)) {\n    flags.push(rule.name);\n  }\n}\n\nconst reportExists = report.trim().length > 0;\n\nconst screeningStatus = !reportExists\n  ? \"MISSING_REPORT\"\n  : flags.length > 0\n    ? \"FLAGGED\"\n    : \"NO_KEYWORD_FLAGS\";\n\nconst riskLevel = !reportExists\n  ? \"UNKNOWN\"\n  : flags.length > 0\n    ? \"HIGH\"\n    : \"REVIEW_REQUIRED\";\n\nreturn [{\n  json: {\n    project: \"PharmaConnect AI\",\n    report_type: \"Monthly Marketing Report\",\n    generated_at: new Date().toISOString(),\n    data_source: \"Synthetic Demo Data\",\n\n    compliance_status: screeningStatus,\n    risk_level: riskLevel,\n    violations_detected: flags.length,\n    compliance_flags: flags,\n\n    human_approval_required: true,\n    human_approval_status: \"PENDING\",\n    publishing_allowed: false,\n\n    recommendation: !reportExists\n      ? \"Regenerate the missing AI report.\"\n      : flags.length > 0\n        ? \"Review flagged content before approval.\"\n        : \"Submit report for mandatory human review.\",\n\n    marketing_report: report\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        976,
+        192
+      ],
+      "id": "5aa04c8b-81b9-4a25-a08f-89f09325dac2",
+      "name": "Compliance Validation Engine"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a356b02d-784d-4cda-916d-c0d3e3fba8b1",
+              "leftValue": "={{ $json.compliance_status === \"NO_KEYWORD_FLAGS\" && $json.violations_detected === 0 }}",
+              "rightValue": "NO_KEYWORD_FLAGS",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1184,
+        192
+      ],
+      "id": "7a2b08cd-d9d5-42b9-9594-f1835c6c634f",
+      "name": "Compliance Decision Router"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json;\n\nconst report = String(input.marketing_report || \"\");\n\nconst pattern = /\\b(100% effective|guaranteed results)\\b/gi;\n\nconst matchedPhrases = [...report.matchAll(pattern)].map(match => ({\n  phrase: match[0],\n  context: report.slice(\n    Math.max(0, match.index - 100),\n    match.index + match[0].length + 100\n  )\n}));\n\nreturn [{\n  json: {\n    ...input,\n\n    review_id: \"PCR-\" + Date.now(),\n\n    review_status: \"MANUAL_REVIEW_REQUIRED\",\n\n    review_department: \"Marketing and Compliance\",\n\n    review_priority: \"HIGH\",\n\n    flagged_phrases: matchedPhrases,\n\n    required_actions: [\n      \"Inspect flagged phrases in context\",\n      \"Verify product eligibility\",\n      \"Remove unsupported promotional claims\",\n      \"Verify financial projections\",\n      \"Resubmit corrected report for screening\"\n    ],\n\n    human_approval_required: true,\n    human_approval_status: \"PENDING\",\n    publishing_allowed: false,\n\n    review_message:\n      \"Marketing report held for compliance review.\",\n\n    reviewed_at: null\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        288
+      ],
+      "id": "b808410a-326e-4b61-9aae-bbf75db8ce4f",
+      "name": "Compliance Review Handler"
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "PharmaConnect AI - Marketing Approval",
+        "formDescription": "=\n{{ \"Review the following synthetic marketing report before making your decision:\\n\\n\" + $json.marketing_report }}\n",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "reviewer_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "approval_decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approved"
+                  },
+                  {
+                    "option": "Rejected"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "reviewer_comments",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        96
+      ],
+      "id": "538d217a-cd75-414e-bb4c-1d8b8df024c8",
+      "name": "Human Approval",
+      "webhookId": "8d071aeb-3a57-4e9b-8663-ec44ee8eec92"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "15650335-89e2-46da-b73c-a59cf76a7092",
+              "leftValue": "={{ $json.approval_decision === \"Approved\" }}",
+              "rightValue": "Approved",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1600,
+        96
+      ],
+      "id": "77fa7133-1022-491f-8120-5f59f194fd05",
+      "name": "Approval Decision Router"
+    },
+    {
+      "parameters": {
+        "jsCode": "const approval = $input.first().json;\nconst report = $(\"Compliance Validation Engine\").first().json;\n\nif (\n  approval.approval_decision !== \"Approved\" ||\n  report.compliance_status !== \"NO_KEYWORD_FLAGS\" ||\n  report.violations_detected !== 0 ||\n  !report.marketing_report\n) {\n  throw new Error(\"Approval or compliance requirements not met.\");\n}\n\nreturn [{\n  json: {\n    ...report,\n\n    reviewer_name: approval.reviewer_name,\n    reviewer_comments: approval.reviewer_comments,\n\n    human_approval_status: \"APPROVED\",\n    approved_at: approval.submittedAt,\n\n    final_status: \"APPROVED_FOR_DRAFT\",\n    draft_creation_allowed: true,\n    publishing_allowed: false,\n\n    email_subject:\n      \"PharmaConnect AI - Approved Monthly Marketing Report\",\n\n    email_body:\n      \"PharmaConnect AI\\n\" +\n      \"Monthly Marketing Report\\n\" +\n      \"Synthetic Demo Data - Internal Use Only\\n\\n\" +\n      \"Approved by: \" + approval.reviewer_name +\n      \"\\nReviewer comments: \" + approval.reviewer_comments +\n      \"\\n\\n\" + report.marketing_report\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        0
+      ],
+      "id": "bc2261f7-ca4b-4e09-8bdc-1275e88ab94f",
+      "name": "Approved Marketing Report Handler"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst approval = $input.first().json;\nconst report = $(\"Compliance Validation Engine\").first().json;\n\nconst rejected =\n  approval.approval_decision === \"Rejected\";\n\nreturn [{\n  json: {\n    ...report,\n\n    review_id: \"PCR-\" + Date.now(),\n\n    human_approval_status: rejected\n      ? \"REJECTED\"\n      : \"INVALID_DECISION\",\n\n    reviewer_name: approval.reviewer_name || \"\",\n    reviewer_comments: approval.reviewer_comments || \"\",\n\n    reviewed_at: new Date().toISOString(),\n\n    final_status: \"REVISION_REQUIRED\",\n\n    draft_creation_allowed: false,\n    publishing_allowed: false,\n\n    next_action:\n      \"Revise the report and resubmit for compliance screening.\",\n\n    notification:\n      \"Marketing report has not been approved.\"\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        192
+      ],
+      "id": "d68688e5-0c4e-43f2-bd35-feaed80a3712",
+      "name": "Rejected Report Handler"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body\n.replace(/^#{1,6}[ \\t]+/gm, '')\n.replace(/^[ \\t]*[-*_]{3,}[ \\t]*$/gm, '')\n.replace(/^[ \\t]*[-*+][ \\t]+/gm, '• ')\n.replace(/\\*/g, '')\n.replace(/__([^_]+)__/g, '$1')\n.replace(/_([^_\\n]+)_/g, '$1')\n.replace(/`/g, '')\n.replace(/\\n{3,}/g, '\\n\\n')\n.trim() }}",
+        "options": {
+          "replyTo": ""
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "d898fe91-1ed1-4a5a-ba36-f871eb478281",
+      "name": "Gmail Draft Generator",
+      "webhookId": "3d2d7a39-a33e-44b1-9563-bb3534f8576d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Qi7BsFTfIX2VDbCO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst draftCreated =\n  input.message?.labelIds?.includes(\"DRAFT\") === true;\n\nconst report = draftCreated\n  ? $(\"Approved Marketing Report Handler\").first().json\n  : input;\n\nreturn [{\n  json: {\n    project: \"PharmaConnect AI\",\n    execution_id: $execution.id,\n    completed_at: new Date().toISOString(),\n\n    data_source: \"Synthetic Demo Data\",\n\n    compliance_status:\n      report.compliance_status || \"UNKNOWN\",\n\n    violations_detected:\n      report.violations_detected ?? null,\n\n    human_approval_status:\n      report.human_approval_status || \"PENDING\",\n\n    reviewer_name:\n      report.reviewer_name || null,\n\n    final_status: draftCreated\n      ? \"DRAFT_CREATED\"\n      : report.final_status || \"REVIEW_REQUIRED\",\n\n    gmail_draft_created: draftCreated,\n\n    gmail_draft_id: draftCreated\n      ? input.id\n      : null,\n\n    publishing_allowed: false,\n\n    audit_message: draftCreated\n      ? \"Approved report saved as Gmail draft.\"\n      : \"Report not released for publishing.\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2224,
+        0
+      ],
+      "id": "8185c69b-80c5-4c34-ab84-3a4e0540cb3c",
+      "name": "Final Execution Summary"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "108KUg-TvnoI8QTqJSxfKpisJUUSTNfiGeDCByIdjk6Q",
+          "mode": "list",
+          "cachedResultName": "PharmaConnect AI - Audit Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/108KUg-TvnoI8QTqJSxfKpisJUUSTNfiGeDCByIdjk6Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Execution Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/108KUg-TvnoI8QTqJSxfKpisJUUSTNfiGeDCByIdjk6Q/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "completed_at",
+              "displayName": "completed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_source",
+              "displayName": "data_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "compliance_status",
+              "displayName": "compliance_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "violations_detected",
+              "displayName": "violations_detected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "human_approval_status",
+              "displayName": "human_approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reviewer_name",
+              "displayName": "reviewer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "final_status",
+              "displayName": "final_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gmail_draft_created",
+              "displayName": "gmail_draft_created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gmail_draft_id",
+              "displayName": "gmail_draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "publishing_allowed",
+              "displayName": "publishing_allowed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "audit_message",
+              "displayName": "audit_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2368,
+        48
+      ],
+      "id": "f9421c47-ff25-4ae2-a2ae-c35e8c558347",
+      "name": "Google Sheets Audit Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "at1cZocoOfJHzB1G",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "PharmaConnect AI – Marketing Intelligence Portal",
+        "formDescription": "Generate AI-powered marketing strategies, sales insights and business growth recommendations using synthetic pharmacy retail data. All reports are subject to compliance screening and human approval.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Requester Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reporting Month",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "January"
+                  },
+                  {
+                    "option": "February"
+                  },
+                  {
+                    "option": "March"
+                  },
+                  {
+                    "option": "April"
+                  },
+                  {
+                    "option": "May"
+                  },
+                  {
+                    "option": "June"
+                  },
+                  {
+                    "option": "July"
+                  },
+                  {
+                    "option": "August"
+                  },
+                  {
+                    "option": "September"
+                  },
+                  {
+                    "option": "October"
+                  },
+                  {
+                    "option": "November"
+                  },
+                  {
+                    "option": "December"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reporting Year",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Marketing Objective",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9f75941d-c7af-489d-b9bc-56fa3dd70f8a",
+      "name": "On form submission",
+      "webhookId": "84eac9b4-37eb-4cd2-804d-94f47374fcd2",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "dogTkChHnhkMD6lE",
+          "name": "Unnamed credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Pharmacy Sales Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pharmacy Sales Data": {
+      "main": [
+        [
+          {
+            "node": "Business Analytics Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business Analytics Engine": {
+      "main": [
+        [
+          {
+            "node": "PharmaConnect AI Marketing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "PharmaConnect AI Marketing Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "PharmaConnect AI Marketing Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PharmaConnect AI Marketing Agent": {
+      "main": [
+        [
+          {
+            "node": "Compliance Validation Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compliance Validation Engine": {
+      "main": [
+        [
+          {
+            "node": "Compliance Decision Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compliance Decision Router": {
+      "main": [
+        [
+          {
+            "node": "Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compliance Review Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Approval Decision Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Decision Router": {
+      "main": [
+        [
+          {
+            "node": "Approved Marketing Report Handler",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected Report Handler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved Marketing Report Handler": {
+      "main": [
+        [
+          {
+            "node": "Gmail Draft Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Draft Generator": {
+      "main": [
+        [
+          {
+            "node": "Final Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rejected Report Handler": {
+      "main": [
+        [
+          {
+            "node": "Final Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compliance Review Handler": {
+      "main": [
+        [
+          {
+            "node": "Final Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Execution Summary": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Pharmacy Sales Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0ba90fe0-91e7-4c76-a36b-f1569def5ce0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4a09417abf4503324d87fd20d507c1a90a7a320590e8d7d3380cd0292fc9c80"
+  },
+  "nodeGroups": [],
+  "id": "VVWoHyWIOvYxUh5C",
+  "tags": []
+}
